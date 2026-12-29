@@ -1,82 +1,285 @@
-# Relacionamentos e Cardinalidades — MER Financeiro
+# 📊 MER FINANCEIRO
+## Modelo Entidade-Relacionamento Financeiro
 
-Abaixo estão os principais relacionamentos e cardinalidades (notação `1:1`, `1:N`, `N:N`) entre as entidades de um Modelo Entidade-Relacionamento (MER) financeiro, divididos por contexto.
+**Projeto:** Business Intelligence com Power BI  
+**Documento:** Modelagem de Dados Financeiros  
+**Versão:** 1.1  
+**Status:** Em desenvolvimento
 
-## Diagrama Entidade-Relacionamento (Mermaid)
+---
+
+## 1. Objetivo
+
+Documentar as entidades, os relacionamentos e as regras
+de negócio utilizadas na modelagem dos dados financeiros.
+
+O modelo tem como finalidade apoiar análises de:
+
+- Contas a pagar
+- Contas a receber
+- Receitas e despesas
+- Fluxo de caixa
+- Movimentações financeiras
+- Resultados por parceiro
+- Indicadores financeiros
+
+---
+
+## 2. Conceito de Parceiro
+
+### 2.1 O que é um parceiro?
+
+No contexto deste modelo financeiro, a entidade
+`DIM_PARCEIRO` representa pessoas físicas ou jurídicas
+que possuem algum relacionamento comercial ou
+financeiro com a organização.
+
+O termo **parceiro** é utilizado como uma classificação
+abrangente, permitindo representar diferentes
+participantes das operações financeiras.
+
+> **Observação importante:**
+> Parceiro não significa necessariamente sócio
+> ou parceiro comercial estratégico.
+>
+> No modelo financeiro, pode representar qualquer
+> pessoa ou organização associada a uma transação,
+> conforme as regras do sistema de origem.
+
+---
+
+## 3. Classificação dos Parceiros
+
+| Tipo de Parceiro | Descrição | Exemplo de Operação |
+|---|---|---|
+| Cliente | Pessoa ou empresa que compra produtos ou serviços | Contas a receber |
+| Fornecedor | Pessoa ou empresa que fornece produtos | Contas a pagar |
+| Prestador de serviços | Profissional ou empresa contratada | Pagamento de serviços |
+| Transportadora | Empresa responsável pelo transporte | Pagamento de fretes |
+| Colaborador | Funcionário com movimentações financeiras | Reembolsos e adiantamentos |
+| Instituição financeira | Banco ou instituição de pagamento | Tarifas e operações bancárias |
+| Outros | Participantes não classificados nas categorias anteriores | Operações diversas |
+
+### 3.1 Observações
+
+- Um parceiro pode ser pessoa física ou jurídica.
+- Um parceiro pode desempenhar mais de uma função.
+- Um cliente também pode ser fornecedor.
+- A classificação depende das regras de negócio.
+- Nem todo parceiro precisa possuir movimentações financeiras.
+- Um lançamento pode não possuir parceiro identificado,
+  dependendo das regras do sistema de origem.
+
+---
+
+## 4. Estrutura da DIM_PARCEIRO
+
+### 4.1 Campos sugeridos
+
+| Campo | Tipo de Dado | Descrição |
+|---|---|---|
+| ID_PARCEIRO | Inteiro ou texto | Identificador único do parceiro |
+| NOME_PARCEIRO | Texto | Nome ou razão social |
+| TIPO_PESSOA | Texto | Física ou jurídica |
+| DOCUMENTO | Texto | CPF ou CNPJ, quando aplicável |
+| TIPO_PARCEIRO | Texto | Classificação do parceiro |
+| CIDADE | Texto | Cidade |
+| UF | Texto | Unidade federativa |
+| STATUS | Texto | Ativo ou inativo |
+| DATA_CADASTRO | Data | Data de cadastro |
+
+> **Nota de segurança:**
+> CPF, CNPJ e outros dados pessoais devem ser
+> tratados conforme as políticas de privacidade
+> e proteção de dados aplicáveis.
+
+---
+
+## 5. Exemplo de Cadastro
+
+| ID_PARCEIRO | NOME_PARCEIRO | TIPO_PARCEIRO |
+|---|---|---|
+| 001 | Empresa ABC | Cliente |
+| 002 | Fornecedor XYZ | Fornecedor |
+| 003 | Transportadora Alfa | Prestador de serviços |
+| 004 | Banco Exemplo | Instituição financeira |
+
+**Observação:** os registros apresentados são fictícios
+e servem apenas para ilustrar a modelagem.
+
+---
+
+## 6. Relacionamento com a FATO_FINANCEIRO
+
+A tabela `FATO_FINANCEIRO` registra os eventos
+financeiros da organização.
+
+A dimensão `DIM_PARCEIRO` permite identificar
+os participantes relacionados a esses eventos.
+
+### 6.1 Cardinalidade
+
+Relacionamento proposto:
+
+**DIM_PARCEIRO (1) → (N) FATO_FINANCEIRO**
+
+Isso significa que:
+
+- Um parceiro pode possuir vários lançamentos.
+- Cada lançamento pode referenciar um parceiro.
+- A identificação do parceiro depende das regras
+  de preenchimento do sistema de origem.
+
+### 6.2 Diagrama Mermaid
 
 ```mermaid
 erDiagram
-    PLANO_DE_CONTAS ||--o{ PLANO_DE_CONTAS : "conta pai"
-    CENTRO_DE_CUSTO ||--o{ CENTRO_DE_CUSTO : "departamento pai"
+    DIM_PARCEIRO ||--o{ FATO_FINANCEIRO : participa
 
-    PARCEIRO ||--o{ TITULO : "possui"
-    DOCUMENTO_FISCAL ||--o{ TITULO : "gera"
+    DIM_PARCEIRO {
+        int ID_PARCEIRO PK
+        string NOME_PARCEIRO
+        string TIPO_PESSOA
+        string TIPO_PARCEIRO
+        string STATUS
+    }
 
-    TITULO ||--o{ RATEIO_PLANO_CONTAS : "rateado em"
-    PLANO_DE_CONTAS ||--o{ RATEIO_PLANO_CONTAS : "classifica"
-
-    TITULO ||--o{ RATEIO_CENTRO_CUSTO : "rateado em"
-    CENTRO_DE_CUSTO ||--o{ RATEIO_CENTRO_CUSTO : "aloca"
-
-    TITULO ||--o{ BAIXA : "recebe"
-    CONTA_FINANCEIRA ||--o{ BAIXA : "movimenta"
-    FORMA_DE_PAGAMENTO ||--o{ BAIXA : "utiliza"
-
-    CONTA_FINANCEIRA ||--o{ MOVIMENTACAO_BANCARIA : "registra extrato"
-    MOVIMENTACAO_BANCARIA ||--o{ CONCILIACAO : "concilia"
-    BAIXA ||--o{ CONCILIACAO : "vincula"
-
-    PLANO_DE_CONTAS ||--o{ ORCAMENTO : "previsto em"
-    CENTRO_DE_CUSTO ||--o{ ORCAMENTO : "previsto em"
+    FATO_FINANCEIRO {
+        int ID_LANCAMENTO PK
+        int ID_PARCEIRO FK
+        date DATA_LANCAMENTO
+        string TIPO_MOVIMENTO
+        decimal VALOR
+    }
 ```
 
-## 1. Hierarquias e Cadastros
+---
 
-* **Plano de Contas → Plano de Contas (`1:N`, auto-relacionamento):** Uma conta pai (ex.: *Despesas Operacionais*) pode ter várias contas filhas (ex.: *Aluguel*, *Energia*), mas cada conta filha tem apenas uma conta pai.
+## 7. Exemplo de Movimentações Financeiras
 
-* **Centro de Custo → Centro de Custo (`1:N`, auto-relacionamento):** Mesma lógica caso você trabalhe com árvore de departamentos ou projetos (ex.: *Diretoria* → *TI*).
+| ID_LANCAMENTO | ID_PARCEIRO | TIPO_MOVIMENTO | VALOR |
+|---|---|---|---|
+| 1001 | 001 | Receita | 5000,00 |
+| 1002 | 002 | Despesa | 2500,00 |
+| 1003 | 003 | Despesa | 800,00 |
 
-## 2. Origem e Obrigação (Contas a Pagar / Receber)
+**Observação:** valores e registros fictícios.
 
-* **Parceiro → Título (`1:N`):** Um cliente ou fornecedor pode ter vários títulos ao longo do tempo; cada título pertence a um único parceiro.
+---
 
-* **Documento Fiscal → Título (`1:N`):** Uma única Nota Fiscal pode gerar vários títulos (ex.: faturamento em 30/60/90 dias). Se você usar a entidade `Parcela`, o vínculo costuma ser **Documento Fiscal → Título (`1:1` ou `1:N`)** e **Título → Parcela (`1:N`)**.
+## 8. Regras de Negócio
 
-* **Título ↔ Plano de Contas (`N:N`):** Um título pode ser dividido entre várias categorias (ex.: uma fatura de serviços que engloba *Internet* e *Telefonia*), e uma categoria aparece em vários títulos. Resolve-se com uma tabela associativa **`Rateio_Plano_Contas`** (guardando o percentual ou valor).
+### RN001 - Identificação do Parceiro
 
-* **Título ↔ Centro de Custo (`N:N`):** Da mesma forma, uma conta de energia pode ser rateada entre *Marketing* (30%), *TI* (50%) e *Vendas* (20%). Resolve-se com a tabela associativa **`Rateio_Centro_Custo`**.
+Cada parceiro deverá possuir um identificador único
+dentro da dimensão.
 
-> **Nota de simplificação:** Se o seu sistema não precisar de rateio, **Plano de Contas → Título** e **Centro de Custo → Título** podem ser apenas **`1:N`** direto (chave estrangeira na tabela `Titulo`).
+### RN002 - Classificação
 
-## 3. Liquidação e Caixa (Baixas)
+Os parceiros deverão ser classificados conforme
+as categorias definidas pela área financeira.
 
-* **Título → Baixa (`1:N`):** Um título pode receber várias baixas (ex.: pagamento parcial de R$ 400 hoje e R$ 600 na semana que vem). Cada baixa pertence a um único título.
+### RN003 - Múltiplas Funções
 
-* **Conta Financeira → Baixa (`1:N`):** Uma conta bancária ou caixa físico registra várias baixas; cada baixa movimenta uma única conta financeira.
+Um parceiro poderá atuar como cliente e fornecedor.
 
-* **Forma de Pagamento → Baixa (`1:N`):** Uma forma de pagamento (ex.: *Pix*) é usada em várias baixas. *(Se o cliente pagar parte em dinheiro e parte no cartão, são duas baixas distintas vinculadas ao mesmo título.)*
+Caso seja necessário registrar múltiplas funções
+simultaneamente, deverá ser avaliada uma estrutura
+específica de classificação.
 
-## 4. Conciliação e Planejamento
+### RN004 - Integridade Referencial
 
-* **Conta Financeira → Movimentação Bancária (`1:N`):** Uma conta tem várias linhas no extrato bancário; cada linha pertence a uma única conta.
+Os identificadores de parceiros utilizados na tabela
+fato deverão corresponder aos registros da dimensão.
 
-* **Movimentação Bancária ↔ Baixa (`N:N` ou `1:N`):** Na prática bancária, o ideal é modelar como **`N:N`** (via tabela **`Conciliacao`**), pois:
+### RN005 - Parceiros Não Identificados
 
-  * Um pagamento em lote (1 linha no extrato) pode quitar vários títulos/baixas (`1:N`).
+Quando permitido pelo negócio, lançamentos sem
+parceiro identificado poderão ser associados a um
+registro técnico denominado:
 
-  * Raramente, uma baixa pode corresponder a mais de uma linha de extrato (ex.: valor + taxa destacada).
+**PARCEIRO NÃO INFORMADO**
 
-* **Plano de Contas + Centro de Custo → Orçamento (`1:N`):** Cada categoria e centro de custo pode ter vários registros de orçamento (um por mês/ano).
+Essa abordagem deverá ser validada antes da implementação.
 
-## Resumo das Cardinalidades
+### RN006 - Histórico
 
-| Entidade A | Cardinalidade | Entidade B | Observação / Tabela Associativa | 
-| ----- | ----- | ----- | ----- | 
-| **Parceiro** | `1:N` | **Título** | Um parceiro tem vários títulos | 
-| **Documento Fiscal** | `1:N` | **Título** | Uma NF pode gerar vários vencimentos | 
-| **Título** | `1:N` | **Baixa** | Permite pagamentos parciais | 
-| **Conta Financeira** | `1:N` | **Baixa** | Origem/destino efetivo do dinheiro | 
-| **Forma de Pagamento** | `1:N` | **Baixa** | Meio usado na liquidação | 
-| **Título** | `N:N` | **Centro de Custo** | Via **`Rateio_Centro_Custo`** (ou `N:1` sem rateio) | 
-| **Título** | `N:N` | **Plano de Contas** | Via **`Rateio_Plano_Contas`** (ou `N:1` sem rateio) | 
-| **Movimentação Bancária** | `N:N` | **Baixa** | Via **`Conciliacao`** (suporta pagamentos em lote) | 
+Alterações cadastrais relevantes deverão ser avaliadas
+para determinar a necessidade de manter histórico.
+
+---
+
+## 9. Cuidados na Modelagem
+
+### 9.1 Parceiro com múltiplas classificações
+
+Se um parceiro puder ser cliente e fornecedor
+simultaneamente, um único campo `TIPO_PARCEIRO`
+poderá ser insuficiente.
+
+Nesse cenário, poderá ser utilizada uma tabela
+de associação entre parceiros e classificações.
+
+### 9.2 Granularidade
+
+É necessário definir o que representa cada linha
+da `FATO_FINANCEIRO`.
+
+Exemplos:
+
+- Um lançamento financeiro
+- Uma parcela de título
+- Um pagamento
+- Um recebimento
+
+Essas granularidades não devem ser misturadas
+sem uma regra de modelagem explícita.
+
+### 9.3 Fluxo de Caixa
+
+Para analisar fluxo de caixa realizado, é necessário
+identificar as datas efetivas dos pagamentos e
+recebimentos.
+
+A data de lançamento não deve ser automaticamente
+considerada como data de movimentação de caixa.
+
+---
+
+## 10. Checklist de Validação
+
+- [ ] Confirmar o significado de parceiro no sistema de origem
+- [ ] Identificar os tipos de parceiros existentes
+- [ ] Validar a chave única do parceiro
+- [ ] Verificar parceiros com múltiplas funções
+- [ ] Identificar lançamentos sem parceiro
+- [ ] Validar os relacionamentos
+- [ ] Definir a granularidade da tabela fato
+- [ ] Avaliar necessidade de histórico
+- [ ] Validar regras com a área financeira
+- [ ] Documentar exceções identificadas
+
+---
+
+## 11. Conclusão
+
+A dimensão `DIM_PARCEIRO` tem como objetivo
+centralizar a identificação dos participantes
+das operações financeiras.
+
+Sua utilização permite desenvolver análises
+por cliente, fornecedor, prestador de serviços
+e outros participantes, conforme as regras
+de negócio estabelecidas.
+
+A estrutura definitiva deverá ser validada
+com os dados e requisitos reais do projeto.
+
+---
+
+## 12. Histórico de Versões
+
+| Versão | Descrição |
+|---|---|
+| 1.0 | Estrutura inicial do MER Financeiro |
+| 1.1 | Inclusão da documentação da entidade Parceiro |
