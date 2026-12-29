@@ -93,22 +93,29 @@ Vamos começar pela primeira pasta, responsável pelo planejamento e controle do
 Estrutura recomendada
 
 
-00_GESTAO_PROJETO/
-│
-├── Escopo/
-│   └── ESCOPO_PROJETO.md
-│
-├── Cronograma/
-│   └── CRONOGRAMA.md
-│
-├── Requisitos/
-│   ├── REQUISITOS_FUNCIONAIS.md
-│   └── REQUISITOS_NAO_FUNCIONAIS.md
-│
-├── Reunioes/
-│   └── ATA_REUNIAO_MODELO.md
-│
-└── README.md
+## 00_GESTAO_PROJETO/
+# 📁 00_GESTAO_PROJETO
+
+## 📋 Estrutura de Arquivos
+
+### 📂 1. Escopo
+- [ESCOPO_PROJETO.md](Escopo/ESCOPO_PROJETO.md)
+
+### 📂 2. Cronograma
+- [CRONOGRAMA.md](Cronograma/CRONOGRAMA.md)
+
+### 📂 3. Requisitos
+- [REQUISITOS_FUNCIONAIS.md](Requisitos/REQUISITOS_FUNCIONAIS.md)
+- [REQUISITOS_NAO_FUNCIONAIS.md](Requisitos/REQUISITOS_NAO_FUNCIONAIS.md)
+
+### 📂 4. Reuniões
+- [ATA_REUNIAO_MODELO.md](Reunioes/ATA_REUNIAO_MODELO.md)
+
+---
+
+## 📄 Documentação Geral
+- [README.md](README.md)
+
 📄 1. README.md
 Este arquivo apresenta a finalidade da pasta.
 
@@ -397,8 +404,3 @@ A estrutura foi organizada para que os modelos possam ser reutilizados em difere
 
 
 
-Agora desenvolva a pasta 01_DADOS
-
-Crie arquivos Markdown para a pasta 00
-
-Adapte os modelos para um projeto real
