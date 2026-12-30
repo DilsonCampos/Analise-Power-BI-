@@ -1,4 +1,4 @@
-"""Modelo inicial normalizado (3FN) para BI Operacional; SQLite sem dados fictícios."""
+"""Modelo inicial normalizado (3FN) para BI Operacional; SQLite com dados fictícios."""
 from pathlib import Path
 import sqlite3
 BANCO = Path(__file__).with_name('operacional_normalizado.db')
